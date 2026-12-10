@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>system</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{
+    height:100%;background:#0a0000;overflow:hidden;
+    font-family:'Courier New',monospace;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+
+  #wrap{
+    position:fixed;inset:0;z-index:999999;
+    background:radial-gradient(circle at 50% 40%,#2a0000,#000 70%);
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    color:#ff3b3b;text-align:center;
+    padding:20px;
+    opacity:0;transition:opacity .15s linear;
+  }
+  #wrap.on{opacity:1}
+
+  #scene1{display:flex;flex-direction:column;align-items:center;width:100%}
+
+  .skull{
+    font-size:min(18vh,18vw);
+    line-height:1;
+    filter:drop-shadow(0 0 24px #ff0000);
+    animation:pulse 1s infinite alternate;
+  }
+  @keyframes pulse{
+    from{transform:scale(1);filter:drop-shadow(0 0 18px #ff0000)}
+    to{transform:scale(1.06);filter:drop-shadow(0 0 42px #ff0000)}
+  }
+
+  h1{
+    font-size:min(6vw,26px);
+    letter-spacing:6px;
+    margin-top:10px;
+    text-shadow:0 0 14px #ff0000;
+    animation:blink 1.1s steps(2) infinite;
+  }
+  @keyframes blink{50%{opacity:.35}}
+
+  .sub{
+    font-size:min(3.4vw,14px);
+    letter-spacing:3px;
+    color:#ff8a8a;
+    opacity:.75;
+    margin-top:6px;
+  }
+
+  #scan{
+    margin-top:18px;
+    width:min(84vw,540px);
+    text-align:left;
+    font-size:min(2.8vw,12px);
+    color:#ff6b6b;
+    opacity:.85;
+    line-height:1.6;
+    min-height:105px;
+  }
+  #scan .ok{color:#3dff9b}
+  #scan .bad{color:#ff3b3b;font-weight:bold}
+
+  #bar{
+    margin-top:14px;
+    width:min(84vw,540px);
+    height:10px;
+    border:1px solid #ff3b3b;
+    background:#1a0000;
+    overflow:hidden;
+  }
+  #fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,#ff0000,#ff6600);
+    box-shadow:0 0 12px #ff0000;
+    transition:width .1s linear;
+  }
+
+  #count{
+    margin-top:12px;
+    font-size:min(3vw,13px);
+    letter-spacing:2px;
+    color:#ffaa44;
+  }
+
+  #unlock{
+    margin-top:18px;
+    width:min(88vw,540px);
+    border:1px dashed #ff6600;
+    background:rgba(255,80,0,.08);
+    padding:14px 12px;
+    color:#ffddaa;
+    font-size:min(3.4vw,14px);
+    letter-spacing:2px;
+    line-height:1.7;
+  }
+  #unlock .hl{
+    color:#ffff66;
+    font-weight:bold;
+    text-shadow:0 0 10px #ffcc00;
+  }
+  #unlock .small{
+    font-size:min(2.6vw,11px);
+    color:#ff9a55;
+    opacity:.8;
+    letter-spacing:1px;
+    margin-top:6px;
+  }
+
+  #scene2{
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    width:100%;height:100%;
+  }
+  #scene2.on{display:flex}
+
+  #scene2 .eye{
+    font-size:min(14vh,14vw);
+    line-height:1;
+    filter:drop-shadow(0 0 30px #ff0000);
+    animation:pulse 0.7s infinite alternate;
+  }
+
+  #scene2 .msg{
+    margin-top:24px;
+    font-size:min(6.2vw,24px);
+    letter-spacing:3px;
+    color:#ff2a2a;
+    text-shadow:0 0 20px #ff0000;
+    font-weight:bold;
+    line-height:1.4;
+    max-width:90vw;
+    animation:flicker .18s infinite alternate;
+  }
+  @keyframes flicker{
+    from{opacity:.7}
+    to{opacity:1}
+  }
+
+  #scene2 .sub2{
+    margin-top:14px;
+    font-size:min(2.8vw,12px);
+    letter-spacing:4px;
+    color:#ff6655;
+    opacity:.6;
+  }
+
+  .shake{animation:shake .08s infinite}
+  @keyframes shake{
+    0%{transform:translate(0,0)}
+    25%{transform:translate(-3px,2px)}
+    50%{transform:translate(3px,-2px)}
+    75%{transform:translate(-2px,-3px)}
+    100%{transform:translate(2px,3px)}
+  }
+  .shake-hard{animation:shakeHard .05s infinite}
+  @keyframes shakeHard{
+    0%{transform:translate(0,0)}
+    20%{transform:translate(-6px,4px)}
+    40%{transform:translate(6px,-4px)}
+    60%{transform:translate(-4px,-6px)}
+    80%{transform:translate(4px,6px)}
+    100%{transform:translate(0,0)}
+  }
+
+  .flash{animation:flash .25s}
+  @keyframes flash{
+    0%{background:#fff}
+    100%{background:transparent}
+  }
+</style>
+</head>
+<body>
+
+<div id="wrap" class="shake">
+  <div id="scene1">
+    <div class="skull">☠</div>
+    <h1>SYSTEM ENCRYPTED</h1>
+    <div class="sub">все файлы зашифрованы // ключ уничтожен</div>
+
+    <div id="scan"></div>
+
+    <div id="bar"><div id="fill"></div></div>
+    <div id="count">осталось: 15 сек</div>
+
+    <div id="unlock">
+      если хочешь разблокировать —<br>
+      <span class="hl">скажи 67 и скинь ножки</span>
+      <div class="small">ключ будет восстановлен после выполнения условий</div>
+    </div>
+  </div>
+
+  <div id="scene2">
+    <div class="eye">👁</div>
+    <div class="msg">скидуй ножки,<br>я уже в твоем телефоне</div>
+    <div class="sub2">// сигнал перехвачен //</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var wrap   = document.getElementById('wrap');
+  var scan   = document.getElementById('scan');
+  var fill   = document.getElementById('fill');
+  var count  = document.getElementById('count');
+  var scene1 = document.getElementById('scene1');
+  var scene2 = document.getElementById('scene2');
+
+  var lines = [
+    'C:\\Users\\ — <span class="ok">доступ получен</span>',
+    'C:\\Photos — <span class="bad">зашифровано 4 821 файл</span>',
+    'C:\\Documents — <span class="bad">зашифровано 12 403 файла</span>',
+    'C:\\Downloads — <span class="bad">зашифровано 908 файлов</span>',
+    'passwords.txt — <span class="bad">украдено</span>',
+    'cookies.sqlite — <span class="bad">украдено</span>',
+    'ключ шифрования — <span class="bad">уничтожен</span>'
+  ];
+
+  var idx = 0;
+  var scanTimer = setInterval(function () {
+    if (idx < lines.length) {
+      var d = document.createElement('div');
+      d.innerHTML = '> ' + lines[idx];
+      scan.appendChild(d);
+      idx++;
+    } else {
+      clearInterval(scanTimer);
+    }
+  }, 450);
+
+  var PHASE1 = 15000;
+  var PHASE2 = 2000;
+
+  var t0 = Date.now();
+  var progTimer = setInterval(function () {
+    var elapsed = Date.now() - t0;
+    if (elapsed > PHASE1) return;
+    var p = Math.min(100, (elapsed / PHASE1) * 100);
+    fill.style.width = p + '%';
+    var left = Math.max(0, Math.ceil((PHASE1 - elapsed) / 1000));
+    count.textContent = 'осталось: ' + left + ' сек';
+  }, 100);
+
+  var actx = null;
+  function initAudio() {
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    }
+  }
+
+  function startDrone() {
+    if (!actx) return;
+    var o = actx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.value = 55;
+    var g = actx.createGain();
+    g.gain.value = 0.06;
+    var f = actx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 300;
+    o.connect(f); f.connect(g); g.connect(actx.destination);
+    o.start();
+    setTimeout(function () { try { o.stop(); } catch (e) {} }, PHASE1);
+  }
+
+  function beep() {
+    if (!actx) return;
+    var o = actx.createOscillator();
+    o.type = 'square';
+    o.frequency.value = 900 + Math.random() * 600;
+    var g = actx.createGain();
+    g.gain.value = 0.05;
+    o.connect(g); g.connect(actx.destination);
+    o.start();
+    o.stop(actx.currentTime + 0.08);
+  }
+
+  function evilSting() {
+    if (!actx) return;
+    var o = actx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(85, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(35, actx.currentTime + 1.6);
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.12, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 1.8);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 1.9);
+
+    var len = Math.floor(actx.sampleRate * 0.6);
+    var buf = actx.createBuffer(1, len, actx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    var src = actx.createBufferSource(); src.buffer = buf;
+    var bf = actx.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 2400; bf.Q.value = 6;
+    var bg = actx.createGain(); bg.gain.value = 0.09;
+    src.connect(bf); bf.connect(bg); bg.connect(actx.destination);
+    src.start();
+  }
+
+  var beepTimer = null;
+
+  function fire() {
+    initAudio();
+    if (actx && actx.state === 'suspended') actx.resume();
+
+    document.body.classList.add('flash');
+    setTimeout(function () { document.body.classList.remove('flash'); }, 250);
+
+    wrap.classList.add('on');
+    startDrone();
+    beepTimer = setInterval(beep, 700);
+
+    if (navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+
+    try {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      }
+    } catch (e) {}
+
+    setTimeout(function () {
+      clearInterval(beepTimer);
+      clearInterval(progTimer);
+      clearInterval(scanTimer);
+
+      scene1.style.display = 'none';
+      scene2.classList.add('on');
+      wrap.classList.add('shake-hard');
+
+      evilSting();
+      if (navigator.vibrate) navigator.vibrate([80,60,80,60,300]);
+
+      setTimeout(function () {
+        wrap.classList.remove('on');
+        wrap.classList.remove('shake');
+        wrap.classList.remove('shake-hard');
+        try {
+          if (document.exitFullscreen && document.fullscreenElement) {
+            document.exitFullscreen().catch(function(){});
+          }
+        } catch (e) {}
+      }, PHASE2);
+
+    }, PHASE1);
+  }
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    fire();
+    document.removeEventListener('click', start);
+    document.removeEventListener('touchstart', start);
+    document.removeEventListener('keydown', start);
+  }
+
+  setTimeout(function () {
+    if (!started) {
+      started = true;
+      wrap.classList.add('on');
+      var t0b = Date.now();
+      var pt = setInterval(function () {
+        var e = Date.now() - t0b;
+        if (e > PHASE1) { clearInterval(pt); return; }
+        fill.style.width = Math.min(100, (e / PHASE1) * 100) + '%';
+        count.textContent = 'осталось: ' + Math.max(0, Math.ceil((PHASE1 - e) / 1000)) + ' сек';
+      }, 100);
+
+      setTimeout(function () {
+        scene1.style.display = 'none';
+        scene2.classList.add('on');
+        wrap.classList.add('shake-hard');
+        setTimeout(function () {
+          wrap.classList.remove('on');
+          wrap.classList.remove('shake');
+          wrap.classList.remove('shake-hard');
+        }, PHASE2);
+      }, PHASE1);
+    }
+  }, 0);
+
+  document.addEventListener('click', start);
+  document.addEventListener('touchstart', start, { passive: true });
+  document.addEventListener('keydown', start);
+
+})();
+</script>
+</body>
+</html>
