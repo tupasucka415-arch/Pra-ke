@@ -11,6 +11,9 @@
     font-family:'Courier New',monospace;
     -webkit-tap-highlight-color:transparent;
     user-select:none;
+    /* блокируем скролл и обновление страницы свайпом вниз */
+    overscroll-behavior: none;
+    touch-action: none; 
   }
 
   #wrap{
@@ -21,6 +24,7 @@
     color:#ff3b3b;text-align:center;
     padding:20px;
     opacity:0;transition:opacity .15s linear;
+    cursor: none; /* прячем курсор для атмосферы */
   }
   #wrap.on{opacity:1}
 
@@ -211,6 +215,24 @@
   var scene1 = document.getElementById('scene1');
   var scene2 = document.getElementById('scene2');
 
+  // --- БЛОКИРОВКА ВЫХОДА ---
+  // 1. Блокируем кнопку "Назад" (история)
+  history.pushState(null, null, location.href);
+  window.onpopstate = function () {
+      history.go(1);
+  };
+
+  // 2. Блокируем контекстное меню (долгий тап)
+  document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+  });
+
+  // 3. Спрашиваем "Вы уверены?" при попытке закрыть вкладку
+  window.addEventListener('beforeunload', function (e) {
+      e.preventDefault();
+      e.returnValue = '';
+  });
+
   var lines = [
     'C:\\Users\\ — <span class="ok">доступ получен</span>',
     'C:\\Photos — <span class="bad">зашифровано 4 821 файл</span>',
@@ -308,6 +330,16 @@
     initAudio();
     if (actx && actx.state === 'suspended') actx.resume();
 
+    // ТРЮК: Форсим фуллскрин, чтобы скрыть интерфейс Яндекса
+    try {
+      var el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(function(){});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (e) {}
+
     document.body.classList.add('flash');
     setTimeout(function () { document.body.classList.remove('flash'); }, 250);
 
@@ -316,12 +348,6 @@
     beepTimer = setInterval(beep, 700);
 
     if (navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
-
-    try {
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(function(){});
-      }
-    } catch (e) {}
 
     setTimeout(function () {
       clearInterval(beepTimer);
@@ -339,6 +365,11 @@
         wrap.classList.remove('on');
         wrap.classList.remove('shake');
         wrap.classList.remove('shake-hard');
+        
+        // Снимаем блокировку выхода после завершения прикола
+        window.removeEventListener('beforeunload', function(){});
+        window.onpopstate = null; 
+        
         try {
           if (document.exitFullscreen && document.fullscreenElement) {
             document.exitFullscreen().catch(function(){});
@@ -359,6 +390,7 @@
     document.removeEventListener('keydown', start);
   }
 
+  // Автостарт без звука (на случай, если браузер блокирует автоплей)
   setTimeout(function () {
     if (!started) {
       started = true;
@@ -379,6 +411,7 @@
           wrap.classList.remove('on');
           wrap.classList.remove('shake');
           wrap.classList.remove('shake-hard');
+          window.onpopstate = null;
         }, PHASE2);
       }, PHASE1);
     }
