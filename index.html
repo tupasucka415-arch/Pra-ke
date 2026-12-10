@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>system</title>
+<!-- ПОДКЛЮЧАЕМ TELEGRAM WEBAPP API -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{
@@ -11,7 +13,6 @@
     font-family:'Courier New',monospace;
     -webkit-tap-highlight-color:transparent;
     user-select:none;
-    /* блокируем скролл и обновление страницы свайпом вниз */
     overscroll-behavior: none;
     touch-action: none; 
   }
@@ -24,7 +25,6 @@
     color:#ff3b3b;text-align:center;
     padding:20px;
     opacity:0;transition:opacity .15s linear;
-    cursor: none; /* прячем курсор для атмосферы */
   }
   #wrap.on{opacity:1}
 
@@ -208,30 +208,27 @@
 
 <script>
 (function () {
+  // --- TELEGRAM WEBAPP (БЛОКИРОВКА СВАЙПОВ) ---
+  var tg = window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand(); 
+    tg.disableVerticalSwipes(); 
+    if (tg.BackButton) tg.BackButton.hide();
+    if (tg.setHeaderColor) tg.setHeaderColor('#0a0000');
+  }
+
+  // --- БЛОКИРОВКА КНОПКИ НАЗАД В БРАУЗЕРЕ ---
+  history.pushState(null, null, location.href);
+  window.onpopstate = function () { history.go(1); };
+  document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
   var wrap   = document.getElementById('wrap');
   var scan   = document.getElementById('scan');
   var fill   = document.getElementById('fill');
   var count  = document.getElementById('count');
   var scene1 = document.getElementById('scene1');
   var scene2 = document.getElementById('scene2');
-
-  // --- БЛОКИРОВКА ВЫХОДА ---
-  // 1. Блокируем кнопку "Назад" (история)
-  history.pushState(null, null, location.href);
-  window.onpopstate = function () {
-      history.go(1);
-  };
-
-  // 2. Блокируем контекстное меню (долгий тап)
-  document.addEventListener('contextmenu', function(e) {
-      e.preventDefault();
-  });
-
-  // 3. Спрашиваем "Вы уверены?" при попытке закрыть вкладку
-  window.addEventListener('beforeunload', function (e) {
-      e.preventDefault();
-      e.returnValue = '';
-  });
 
   var lines = [
     'C:\\Users\\ — <span class="ok">доступ получен</span>',
@@ -330,16 +327,6 @@
     initAudio();
     if (actx && actx.state === 'suspended') actx.resume();
 
-    // ТРЮК: Форсим фуллскрин, чтобы скрыть интерфейс Яндекса
-    try {
-      var el = document.documentElement;
-      if (el.requestFullscreen) {
-        el.requestFullscreen().catch(function(){});
-      } else if (el.webkitRequestFullscreen) {
-        el.webkitRequestFullscreen();
-      }
-    } catch (e) {}
-
     document.body.classList.add('flash');
     setTimeout(function () { document.body.classList.remove('flash'); }, 250);
 
@@ -366,15 +353,10 @@
         wrap.classList.remove('shake');
         wrap.classList.remove('shake-hard');
         
-        // Снимаем блокировку выхода после завершения прикола
-        window.removeEventListener('beforeunload', function(){});
+        if (tg && tg.enableVerticalSwipes) {
+          tg.enableVerticalSwipes();
+        }
         window.onpopstate = null; 
-        
-        try {
-          if (document.exitFullscreen && document.fullscreenElement) {
-            document.exitFullscreen().catch(function(){});
-          }
-        } catch (e) {}
       }, PHASE2);
 
     }, PHASE1);
@@ -390,7 +372,6 @@
     document.removeEventListener('keydown', start);
   }
 
-  // Автостарт без звука (на случай, если браузер блокирует автоплей)
   setTimeout(function () {
     if (!started) {
       started = true;
